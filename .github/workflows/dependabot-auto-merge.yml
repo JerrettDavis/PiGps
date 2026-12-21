@@ -21,7 +21,7 @@ jobs:
         run: |
           # Auto-merge only queues the merge until required checks pass; GitHub can
           # report "unstable status" while checks are still starting. Retry with
-          # backoff, and never fail the workflow if it still cannot be enabled.
+          # backoff before reporting a failure.
           for attempt in 1 2 3 4 5; do
             if gh pr merge --auto --squash "$PR_URL"; then
               exit 0
@@ -32,8 +32,8 @@ jobs:
               sleep "$delay"
             fi
           done
-          echo "::warning::Could not enable auto-merge for $PR_URL after 5 attempts (checks may still be in progress)."
-          exit 0
+          echo "::error::Could not enable auto-merge for $PR_URL after 5 attempts."
+          exit 1
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
